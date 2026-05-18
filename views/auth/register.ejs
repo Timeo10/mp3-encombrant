@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> - MP3 Encombrants</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="auth-page">
+    <div class="auth-container">
+        <div class="auth-box">
+            <div class="auth-header">
+                <i class="fas fa-recycle fa-3x"></i>
+                <h1>MP3 Encombrants</h1>
+                <p>Ville d'Amiens</p>
+            </div>
+            
+            <h2>Inscription</h2>
+            
+            <% if (error) { %>
+                <div class="alert alert-error">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <%= error %>
+                </div>
+            <% } %>
+            
+            <form method="POST" action="/auth/register" class="auth-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="nom">
+                            <i class="fas fa-user"></i> Nom *
+                        </label>
+                        <input type="text" id="nom" name="nom" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="prenom">
+                            <i class="fas fa-user"></i> Prénom *
+                        </label>
+                        <input type="text" id="prenom" name="prenom" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="email">
+                        <i class="fas fa-envelope"></i> Email *
+                    </label>
+                    <input type="email" id="email" name="email" required autocomplete="email">
+                </div>
+                
+                <div class="form-group">
+                    <label for="telephone">
+                        <i class="fas fa-phone"></i> Téléphone
+                    </label>
+                    <input type="tel" id="telephone" name="telephone">
+                </div>
+                
+                <div class="form-group">
+                    <label for="adresse">
+                        <i class="fas fa-home"></i> Adresse
+                    </label>
+                    <input type="text" id="adresse" name="adresse">
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="password">
+                            <i class="fas fa-lock"></i> Mot de passe *
+                        </label>
+                        <input type="password" id="password" name="password" required minlength="6" autocomplete="new-password">
+                        <small>Au moins 6 caractères</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password2">
+                            <i class="fas fa-lock"></i> Confirmation *
+                        </label>
+                        <input type="password" id="password2" name="password2" required minlength="6" autocomplete="new-password">
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-block">
+                    <i class="fas fa-user-plus"></i> S'inscrire
+                </button>
+            </form>
+            
+            <div class="auth-footer">
+                <p>Déjà inscrit ? <a href="/auth/login">Se connecter</a></p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

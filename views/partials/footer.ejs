@@ -1,0 +1,34 @@
+<footer class="footer">
+    <div class="container">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>MP3 Encombrants</h3>
+                <p>Application de gestion des encombrants - Ville d'Amiens</p>
+            </div>
+            <div class="footer-section">
+                <h4>Liens utiles</h4>
+                <ul>
+                    <li><a href="/">Accueil</a></li>
+                    <% if (locals.user) { %>
+                        <li><a href="/signalements">Signalements</a></li>
+                        <li><a href="/auth/profile">Mon Profil</a></li>
+                    <% } else { %>
+                        <li><a href="/auth/login">Connexion</a></li>
+                        <li><a href="/auth/register">Inscription</a></li>
+                    <% } %>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Contact</h4>
+                <p>
+                    <i class="fas fa-map-marker-alt"></i> Ville d'Amiens<br>
+                    <i class="fas fa-phone"></i> 03 XX XX XX XX<br>
+                    <i class="fas fa-envelope"></i> contact@amiens.fr
+                </p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 Ville d'Amiens - Tous droits réservés</p>
+        </div>
+    </div>
+</footer>

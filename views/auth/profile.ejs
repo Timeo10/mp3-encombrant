@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %> - MP3 Encombrants</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+    @media(max-width:900px){.grid-2{grid-template-columns:1fr}}
+    .muted{color:#6b7280}
+    .kv{display:grid;grid-template-columns:160px 1fr;gap:.5rem 1rem;margin-top:.75rem}
+    @media(max-width:600px){.kv{grid-template-columns:1fr}}
+    .pill{background:#f3f4f6;border:1px solid #e5e7eb;border-radius:999px;padding:.25rem .75rem;display:inline-flex;gap:.5rem;align-items:center;font-size:.9rem}
+    .nowrap{white-space:nowrap}
+  </style>
+</head>
+<body>
+  <%- include('../partials/header') %>
+
+  <main class="container">
+    <div class="card">
+      <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;">
+        <div>
+          <h1 class="card-title"><i class="fas fa-user"></i> <%= title %></h1>
+          <div class="muted">
+            <i class="fas fa-id-card"></i>
+            <%= user.prenom %> <%= user.nom %>
+          </div>
+        </div>
+        <a href="/auth/logout" class="btn" style="background:#ef4444;color:white;">
+          <i class="fas fa-right-from-bracket"></i> Déconnexion
+        </a>
+      </div>
+
+      <div class="grid-2">
+        <!-- Infos compte -->
+        <div class="card" style="padding:1rem;">
+          <h2 style="margin-bottom:.75rem;"><i class="fas fa-circle-info"></i> Informations</h2>
+
+          <div style="display:flex;gap:.75rem;flex-wrap:wrap;">
+            <span class="pill"><i class="fas fa-user-tag"></i> <span class="nowrap"><%= user.role %></span></span>
+            <span class="pill">
+              <i class="fas <%= user.actif ? 'fa-circle-check' : 'fa-circle-xmark' %>"></i>
+              <span class="nowrap"><%= user.actif ? 'Compte actif' : 'Compte désactivé' %></span>
+            </span>
+            <% if (typeof user.points !== 'undefined') { %>
+              <span class="pill"><i class="fas fa-star"></i> <span class="nowrap"><%= user.points %> pts</span></span>
+            <% } %>
+          </div>
+
+          <div class="kv">
+            <div class="muted"><i class="fas fa-envelope"></i> Email</div>
+            <div><%= user.email %></div>
+
+            <div class="muted"><i class="fas fa-phone"></i> Téléphone</div>
+            <div><%= user.telephone || '—' %></div>
+
+            <div class="muted"><i class="fas fa-location-dot"></i> Adresse</div>
+            <div><%= user.adresse || '—' %></div>
+
+            <div class="muted"><i class="fas fa-calendar"></i> Inscription</div>
+            <div><%= user.createdAt ? new Date(user.createdAt).toLocaleDateString('fr-FR') : '—' %></div>
+          </div>
+
+          <% if (user.role === 'citoyen') { %>
+            <div class="profile-ranking-card">
+              <div>
+                <div class="muted"><i class="fas fa-ranking-star"></i> Position actuelle</div>
+                <div class="profile-ranking-value">
+                  <%= positionClassement ? '#' + positionClassement : 'Non classé' %>
+                </div>
+                <div class="muted">
+                  sur <%= totalCitoyens %> citoyen<%= totalCitoyens > 1 ? 's' : '' %>
+                </div>
+              </div>
+              <a href="/classement" class="btn btn-light">
+                <i class="fas fa-trophy"></i> Voir le classement
+              </a>
+            </div>
+          <% } %>
+        </div>
+
+        <!-- Points / Historique -->
+        <div class="card" style="padding:1rem;">
+          <h2 style="margin-bottom:.75rem;"><i class="fas fa-star"></i> Historique des points</h2>
+
+          <% if (!user.historiquePoints || user.historiquePoints.length === 0) { %>
+            <div style="text-align:center;padding:2rem;">
+              <i class="fas fa-inbox" style="font-size:3rem;color:#9ca3af;margin-bottom:.75rem;"></i>
+              <p class="muted" style="margin:0;">Aucun point attribué pour le moment.</p>
+            </div>
+          <% } else { %>
+            <table class="table">
+              <thead>
+                <tr>
+                  <th class="nowrap">Date</th>
+                  <th>Signalement</th>
+                  <th>Type</th>
+                  <th class="nowrap">Points</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% user.historiquePoints
+                     .slice()
+                     .sort((a,b) => new Date(b.date || b.createdAt || 0) - new Date(a.date || a.createdAt || 0))
+                     .forEach(h => { 
+                       const sig = h.signalementId;
+                %>
+                  <tr>
+                    <td class="nowrap">
+                      <%= h.date ? new Date(h.date).toLocaleDateString('fr-FR') : '—' %>
+                    </td>
+                    <td>
+                      <% if (sig) { %>
+                        <a href="/signalements/<%= sig._id %>">
+                          <%= (sig.description || '').substring(0, 45) %><%= (sig.description || '').length > 45 ? '...' : '' %>
+                        </a>
+                      <% } else { %>
+                        <span class="muted">Signalement supprimé</span>
+                      <% } %>
+                    </td>
+                    <td>
+                      <%= sig ? (sig.typeEncombrant || '—') : '—' %>
+                    </td>
+                    <td class="nowrap">
+                      <span class="badge badge-points">
+                        <i class="fas fa-star"></i> <%= h.points || 0 %> pts
+                      </span>
+                    </td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <%- include('../partials/footer') %>
+</body>
+</html>

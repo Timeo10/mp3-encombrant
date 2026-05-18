@@ -1,0 +1,50 @@
+<header class="header">
+    <div class="container">
+        <nav class="navbar">
+            <div class="navbar-brand">
+                <a href="/">
+                    <i class="fas fa-recycle"></i>
+                    <span>MP3 Encombrants</span>
+                </a>
+            </div>
+            
+            <% if (locals.user) { %>
+            <div class="navbar-menu">
+                <div class="navbar-start">
+                    <% if (user.role === 'citoyen') { %>
+                        <a href="/signalements" class="navbar-item">Mes Signalements</a>
+                        <a href="/signalements/create" class="navbar-item">Nouveau Signalement</a>
+                        <a href="/classement" class="navbar-item">Classement</a>
+                    <% } else { %>
+                        <a href="/" class="navbar-item">Dashboard</a>
+                        <a href="/admin/signalements" class="navbar-item">Signalements</a>
+                        <a href="/statistiques" class="navbar-item">Statistiques</a>
+                        <% if (user.role === 'gestionnaire') { %>
+                            <a href="/admin/utilisateurs" class="navbar-item">Utilisateurs</a>
+                        <% } %>
+                    <% } %>
+                </div>
+                
+                <div class="navbar-end">
+                    <div class="navbar-item user-info">
+                        <i class="fas fa-user"></i>
+                        <span><%= user.prenom %> <%= user.nom %></span>
+                        <% if (user.role === 'citoyen') { %>
+                            <span class="badge badge-points">
+                                <i class="fas fa-star"></i> <%= user.points %> pts
+                            </span>
+                        <% } %>
+                        <span class="badge badge-<%= user.role %>"><%= user.role %></span>
+                    </div>
+                    <a href="/auth/profile" class="navbar-item">
+                        <i class="fas fa-user-circle"></i> Profil
+                    </a>
+                    <a href="/auth/logout" class="navbar-item">
+                        <i class="fas fa-sign-out-alt"></i> Déconnexion
+                    </a>
+                </div>
+            </div>
+            <% } %>
+        </nav>
+    </div>
+</header>

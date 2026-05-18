@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> - MP3 Encombrants</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/signalements.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <%- include('../partials/header') %>
+
+    <main class="container signalements-page">
+        <section class="page-hero">
+            <div>
+                <p class="page-kicker">Espace citoyen</p>
+                <h1 class="page-title">
+                    <i class="fas fa-list"></i>
+                    <%= title %>
+                </h1>
+                <p class="page-description">
+                    Consultez l’ensemble de vos signalements, suivez leur statut et accédez rapidement à leur détail.
+                </p>
+            </div>
+
+            <a href="/signalements/create" class="btn btn-primary hero-action-btn">
+                <i class="fas fa-plus"></i>
+                Nouveau signalement
+            </a>
+        </section>
+
+        <section class="card signalements-card">
+            <% if (signalements.length === 0) { %>
+                <div class="empty-state">
+                    <div class="empty-state-icon">
+                        <i class="fas fa-inbox"></i>
+                    </div>
+                    <h2>Aucun signalement pour le moment</h2>
+                    <p>
+                        Vous n’avez pas encore créé de signalement. Commencez dès maintenant pour déclarer un encombrant.
+                    </p>
+                    <a href="/signalements/create" class="btn btn-primary">
+                        <i class="fas fa-plus"></i>
+                        Créer mon premier signalement
+                    </a>
+                </div>
+            <% } else { %>
+                <div class="list-toolbar">
+                    <div class="list-toolbar-left">
+                        <h2 class="section-title">Mes signalements</h2>
+                        <p class="section-subtitle">
+                            <%= signalements.length %> élément(s) affiché(s) sur cette page
+                        </p>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table signalements-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Signalement</th>
+                                <th>Type</th>
+                                <th>Statut</th>
+                                <th>Points</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% signalements.forEach(sig => { %>
+                                <tr>
+                                    <td>
+                                        <div class="date-cell">
+                                            <span class="date-main"><%= new Date(sig.createdAt).toLocaleDateString('fr-FR') %></span>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <div class="signalement-main-cell">
+                                            <div class="signalement-text">
+                                                <strong>
+                                                    <%= sig.description.substring(0, 65) %><%= sig.description.length > 65 ? '...' : '' %>
+                                                </strong>
+                                                <div class="signalement-meta">
+                                                    <% if (sig.photo) { %>
+                                                        <span class="meta-chip success">
+                                                            <i class="fas fa-camera"></i>
+                                                            Photo jointe
+                                                        </span>
+                                                    <% } else { %>
+                                                        <span class="meta-chip neutral">
+                                                            <i class="fas fa-image"></i>
+                                                            Sans photo
+                                                        </span>
+                                                    <% } %>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <span class="type-pill"><%= sig.typeEncombrant %></span>
+                                    </td>
+
+                                    <td>
+                                        <span class="badge badge-<%= sig.statut %>">
+                                            <%= sig.statut.replace('_', ' ') %>
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <% if (sig.pointsAttribues > 0) { %>
+                                            <span class="badge badge-points">
+                                                <i class="fas fa-star"></i>
+                                                <%= sig.pointsAttribues %> pts
+                                            </span>
+                                        <% } else { %>
+                                            <span class="no-points">-</span>
+                                        <% } %>
+                                    </td>
+
+                                    <td>
+                                        <a href="/signalements/<%= sig._id %>" class="btn btn-light btn-sm">
+                                            <i class="fas fa-eye"></i>
+                                            Voir
+                                        </a>
+                                    </td>
+                                </tr>
+                            <% }); %>
+                        </tbody>
+                    </table>
+                </div>
+
+                <% if (totalPages > 1) { %>
+                    <div class="pagination-wrapper">
+                        <div class="pagination">
+                            <% if (currentPage > 1) { %>
+                                <a href="?page=<%= currentPage - 1 %>">
+                                    <i class="fas fa-chevron-left"></i>
+                                    Précédent
+                                </a>
+                            <% } %>
+
+                            <% for (let i = 1; i <= totalPages; i++) { %>
+                                <% if (i === currentPage) { %>
+                                    <span class="active"><%= i %></span>
+                                <% } else { %>
+                                    <a href="?page=<%= i %>"><%= i %></a>
+                                <% } %>
+                            <% } %>
+
+                            <% if (currentPage < totalPages) { %>
+                                <a href="?page=<%= currentPage + 1 %>">
+                                    Suivant
+                                    <i class="fas fa-chevron-right"></i>
+                                </a>
+                            <% } %>
+                        </div>
+                    </div>
+                <% } %>
+            <% } %>
+        </section>
+    </main>
+
+    <%- include('../partials/footer') %>
+</body>
+</html>

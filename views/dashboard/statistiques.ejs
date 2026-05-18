@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %> - MP3 Encombrants</title>
+
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <style>
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:1.5rem}
+    .muted{color:#6b7280}
+    .chart-sm{max-height:220px}
+    .nowrap{white-space:nowrap}
+  </style>
+</head>
+<body>
+  <%- include('../partials/header') %>
+
+  <main class="container">
+    <div class="card">
+      <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;">
+        <h1 class="card-title"><i class="fas fa-chart-simple"></i> <%= title %></h1>
+        <a href="/" class="btn" style="background:#e5e7eb;color:#111827;">
+          <i class="fas fa-arrow-left"></i> Retour dashboard
+        </a>
+      </div>
+    </div>
+
+    <!-- Graphiques -->
+    <div class="grid">
+      <div class="card">
+        <h3 style="margin-bottom:1rem;">
+          <i class="fas fa-chart-bar"></i> Volume par période
+        </h3>
+        <canvas id="volumeChart" class="chart-sm"></canvas>
+        <p class="muted" style="margin:.75rem 0 0;">
+          Total / Collectés / Refusés
+        </p>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:1rem;">
+          <i class="fas fa-chart-pie"></i> Taux de validation
+        </h3>
+        <canvas id="validationChart" class="chart-sm"></canvas>
+        <p class="muted" style="margin:.75rem 0 0;">
+          Validés/En cours/Collectés vs Refusés vs En attente
+        </p>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:1rem;">
+          <i class="fas fa-tags"></i> Répartition par type
+        </h3>
+        <canvas id="typesChart" class="chart-sm"></canvas>
+        <p class="muted" style="margin:.75rem 0 0;">
+          Top types d’encombrants
+        </p>
+      </div>
+    </div>
+
+    <!-- Délais moyens -->
+    <div class="card" style="margin-top:1.5rem;">
+      <h3 style="margin-bottom:1rem;">
+        <i class="fas fa-clock"></i> Délais moyens
+      </h3>
+
+      <% const d = (stats && stats.delais) ? stats.delais : {}; %>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem;">
+        <div class="card" style="padding:1rem;">
+          <strong>Signalé → Validé</strong><br>
+          <span style="font-size:1.5rem;"><%= (d.signaleAValide && d.signaleAValide.moyenne) ? d.signaleAValide.moyenne : 0 %></span> h
+          <div class="muted">sur <%= (d.signaleAValide && d.signaleAValide.nombre) ? d.signaleAValide.nombre : 0 %> signalements</div>
+        </div>
+
+        <div class="card" style="padding:1rem;">
+          <strong>Validé → En cours</strong><br>
+          <span style="font-size:1.5rem;"><%= (d.valideAEnCours && d.valideAEnCours.moyenne) ? d.valideAEnCours.moyenne : 0 %></span> h
+          <div class="muted">sur <%= (d.valideAEnCours && d.valideAEnCours.nombre) ? d.valideAEnCours.nombre : 0 %> signalements</div>
+        </div>
+
+        <div class="card" style="padding:1rem;">
+          <strong>En cours → Collecté</strong><br>
+          <span style="font-size:1.5rem;"><%= (d.enCoursACollecte && d.enCoursACollecte.moyenne) ? d.enCoursACollecte.moyenne : 0 %></span> h
+          <div class="muted">sur <%= (d.enCoursACollecte && d.enCoursACollecte.nombre) ? d.enCoursACollecte.nombre : 0 %> signalements</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Classement citoyens -->
+    <div class="card" style="margin-top:1.5rem;">
+      <h3 style="margin-bottom:1rem;">
+        <i class="fas fa-trophy"></i> Top 10 citoyens (points)
+      </h3>
+
+      <% const classement = (stats && stats.classement) ? stats.classement : []; %>
+
+      <% if (!classement.length) { %>
+        <p class="muted">Aucun classement disponible.</p>
+      <% } else { %>
+        <table class="table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Nom</th>
+              <th>Email</th>
+              <th class="nowrap">Points</th>
+              <th class="nowrap">Signalements</th>
+              <th class="nowrap">Moyenne</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% classement.forEach((citoyen, index) => { %>
+              <tr>
+                <td class="nowrap">
+                  <% if (index === 0) { %>
+                    <i class="fas fa-trophy" style="color:#f59e0b;"></i>
+                  <% } else if (index === 1) { %>
+                    <i class="fas fa-medal" style="color:#9ca3af;"></i>
+                  <% } else if (index === 2) { %>
+                    <i class="fas fa-medal" style="color:#cd7f32;"></i>
+                  <% } else { %>
+                    <%= index + 1 %>
+                  <% } %>
+                </td>
+                <td><%= citoyen.prenom %> <%= citoyen.nom %></td>
+                <td><%= citoyen.email %></td>
+                <td class="nowrap"><span class="badge badge-points"><%= citoyen.points %> pts</span></td>
+                <td class="nowrap"><%= citoyen.nombreSignalements %></td>
+                <td class="nowrap"><%= (citoyen.moyennePoints || 0).toFixed(1) %> pts/signalement</td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      <% } %>
+    </div>
+
+    <!-- Performance agents -->
+    <div class="card" style="margin-top:1.5rem;">
+      <h3 style="margin-bottom:1rem;">
+        <i class="fas fa-users"></i> Performance des agents
+      </h3>
+
+      <% const volumeAgent = (stats && stats.volumeAgent) ? stats.volumeAgent : []; %>
+
+      <% if (!volumeAgent.length) { %>
+        <p class="muted">Aucune donnée agent disponible.</p>
+      <% } else { %>
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Agent</th>
+              <th class="nowrap">Total</th>
+              <th class="nowrap">Collectés</th>
+              <th class="nowrap">En cours</th>
+              <th class="nowrap">Refusés</th>
+              <th class="nowrap">Taux réussite</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% volumeAgent.forEach(a => { %>
+              <tr>
+                <td><%= a.agent ? (a.agent.prenom + ' ' + a.agent.nom) : '—' %></td>
+                <td class="nowrap"><%= a.totalSignalements || 0 %></td>
+                <td class="nowrap"><span class="badge badge-collecte"><%= a.collectes || 0 %></span></td>
+                <td class="nowrap"><span class="badge badge-en_cours"><%= a.enCours || 0 %></span></td>
+                <td class="nowrap"><span class="badge badge-refuse"><%= a.refuses || 0 %></span></td>
+                <td class="nowrap"><%= (a.tauxReussite || 0).toFixed(1) %>%</td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      <% } %>
+    </div>
+
+  </main>
+
+  <%- include('../partials/footer') %>
+
+  <script>
+    // --- Helpers ---
+    function safeArray(v){ return Array.isArray(v) ? v : []; }
+    function $(id){ return document.getElementById(id); }
+
+    // Données robustes (accepte plusieurs noms possibles)
+    const volumePeriode = safeArray(<%- JSON.stringify(stats.volumePeriode || stats.volumeParPeriode || []) %>);
+    const repartitionType = safeArray(<%- JSON.stringify(stats.repartitionType || stats.repartitionParType || []) %>);
+    const tauxValidation = (<%- JSON.stringify(stats.tauxValidation || stats.tauxValidationRefus || {}) %>) || {};
+
+    // Forcer une hauteur plus petite (Chart.js respecte si maintainAspectRatio=false)
+    ['volumeChart','validationChart','typesChart'].forEach(id => {
+      const c = $(id);
+      if (c) c.style.height = '220px';
+    });
+
+    // Volume chart
+    const volumeCanvas = $('volumeChart');
+    if (volumeCanvas && volumePeriode.length) {
+      new Chart(volumeCanvas.getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: volumePeriode.map(v => v.periode),
+          datasets: [
+            { label: 'Total', data: volumePeriode.map(v => v.total), backgroundColor: '#2563eb' },
+            { label: 'Collectés', data: volumePeriode.map(v => v.collectes), backgroundColor: '#10b981' },
+            { label: 'Refusés', data: volumePeriode.map(v => v.refuses), backgroundColor: '#ef4444' }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { y: { beginAtZero: true } }
+        }
+      });
+    }
+
+    // Validation chart
+    const validationCanvas = $('validationChart');
+    if (validationCanvas && Object.keys(tauxValidation).length) {
+      const ok = (tauxValidation.valide || 0) + (tauxValidation.en_cours || 0) + (tauxValidation.collecte || 0);
+      const refuse = (tauxValidation.refuse || 0);
+      const attente = (tauxValidation.signale || 0);
+
+      new Chart(validationCanvas.getContext('2d'), {
+        type: 'doughnut',
+        data: {
+          labels: ['Validés/Collectés', 'Refusés', 'En attente'],
+          datasets: [{
+            data: [ok, refuse, attente],
+            backgroundColor: ['#10b981', '#ef4444', '#2563eb']
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+    }
+
+    // Types chart
+    const typesCanvas = $('typesChart');
+    if (typesCanvas && repartitionType.length) {
+      new Chart(typesCanvas.getContext('2d'), {
+        type: 'pie',
+        data: {
+          labels: repartitionType.map(t => t._id),
+          datasets: [{
+            data: repartitionType.map(t => t.count),
+            backgroundColor: ['#2563eb', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899']
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %> - MP3 Encombrants</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    .top-row{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+    .muted{color:#6b7280}
+    .role-pill{background:#f3f4f6;border:1px solid #e5e7eb;padding:.25rem .75rem;border-radius:999px;font-size:.875rem}
+    .btn-small{padding:.35rem .75rem;font-size:.95rem}
+  </style>
+</head>
+<body>
+  <%- include('../partials/header') %>
+
+  <main class="container">
+    <div class="card">
+      <div class="card-header top-row">
+        <h1 class="card-title"><i class="fas fa-users-gear"></i> <%= title %></h1>
+        <a href="/admin/utilisateurs/create" class="btn btn-primary">
+            <i class="fas fa-user-plus"></i> Créer un agent
+          </a>          
+      </div>
+
+      <!-- Filtre rôle -->
+      <form method="GET" action="/admin/utilisateurs" style="margin-bottom:1rem;">
+        <div class="form-row">
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="role">Filtrer par rôle</label>
+            <select id="role" name="role" onchange="this.form.submit()">
+              <option value="all" <%= filterRole === 'all' ? 'selected' : '' %>>Tous</option>
+              <option value="citoyen" <%= filterRole === 'citoyen' ? 'selected' : '' %>>Citoyens</option>
+              <option value="agent" <%= filterRole === 'agent' ? 'selected' : '' %>>Agents</option>
+              <option value="gestionnaire" <%= filterRole === 'gestionnaire' ? 'selected' : '' %>>Gestionnaires</option>
+            </select>
+          </div>
+        </div>
+      </form>
+
+      <% if (!utilisateurs || utilisateurs.length === 0) { %>
+        <div style="text-align:center;padding:3rem;">
+          <i class="fas fa-user-slash" style="font-size:4rem;color:#9ca3af;margin-bottom:1rem;"></i>
+          <p class="muted" style="font-size:1.125rem;">Aucun utilisateur.</p>
+        </div>
+      <% } else { %>
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Nom</th>
+              <th>Email</th>
+              <th>Rôle</th>
+              <th>Actif</th>
+              <th class="nowrap">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% utilisateurs.forEach(u => { %>
+              <tr id="user-row-<%= u._id %>">
+                <td><strong><%= u.prenom %> <%= u.nom %></strong></td>
+                <td class="muted"><%= u.email %></td>
+                <td><span class="role-pill"><%= u.role %></span></td>
+
+                <td>
+                  <span class="badge" id="user-active-badge-<%= u._id %>"
+                        style="background:<%= u.actif ? '#d1fae5' : '#fee2e2' %>;color:<%= u.actif ? '#065f46' : '#991b1b' %>;">
+                    <%= u.actif ? 'Oui' : 'Non' %>
+                  </span>
+                </td>
+
+                <td class="nowrap">
+                  <% const isSelf = (user && u._id.toString() === user._id.toString()); %>
+
+                  <button
+                    class="btn btn-small <%= u.actif ? 'btn-warning' : 'btn-secondary' %>"
+                    onclick="toggleUser('<%= u._id %>', <%= isSelf ? 'true' : 'false' %>)"
+                    <%= isSelf ? 'disabled title="Vous ne pouvez pas vous désactiver vous-même"' : '' %>
+                    id="toggle-btn-<%= u._id %>">
+                    <i class="fas <%= u.actif ? 'fa-user-slash' : 'fa-user-check' %>"></i>
+                    <%= u.actif ? 'Désactiver' : 'Activer' %>
+                  </button>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      <% } %>
+    </div>
+  </main>
+
+  <%- include('../partials/footer') %>
+
+  <script>
+    async function toggleUser(userId, isSelf) {
+      if (isSelf) return;
+
+      const btn = document.getElementById('toggle-btn-' + userId);
+      const badge = document.getElementById('user-active-badge-' + userId);
+
+      btn.disabled = true;
+
+      try {
+        // ⚠️ adapte la route/méthode si besoin
+        const res = await fetch('/admin/utilisateurs/' + userId + '/toggle', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' }
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          alert(data.error || 'Erreur lors de la modification');
+          return;
+        }
+
+        const actif = !!data.actif;
+
+        // Badge
+        badge.textContent = actif ? 'Oui' : 'Non';
+        badge.style.background = actif ? '#d1fae5' : '#fee2e2';
+        badge.style.color = actif ? '#065f46' : '#991b1b';
+
+        // Bouton
+        btn.classList.remove('btn-warning', 'btn-secondary');
+        btn.classList.add(actif ? 'btn-warning' : 'btn-secondary');
+        btn.innerHTML = actif
+          ? '<i class="fas fa-user-slash"></i> Désactiver'
+          : '<i class="fas fa-user-check"></i> Activer';
+
+      } catch (e) {
+        alert('Erreur réseau');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>

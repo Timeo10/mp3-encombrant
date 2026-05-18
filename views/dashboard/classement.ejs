@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> - MP3 Encombrants</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <%- include('../partials/header') %>
+
+    <main class="container classement-page">
+        <section class="classement-hero card">
+            <div>
+                <p class="classement-kicker">Engagement citoyen</p>
+                <h1 class="card-title"><i class="fas fa-trophy"></i> Classement des citoyens</h1>
+                <p class="classement-description">
+                    Suivez les citoyens les plus actifs et visualisez votre position dans le classement général.
+                </p>
+            </div>
+
+            <% if (user.role === 'citoyen') { %>
+                <div class="classement-highlight">
+                    <span class="classement-highlight-label">Votre rang</span>
+                    <strong><%= position ? '#' + position : 'Non classé' %></strong>
+                    <span>sur <%= totalCitoyens %> citoyen<%= totalCitoyens > 1 ? 's' : '' %></span>
+                </div>
+            <% } %>
+        </section>
+
+        <section class="card">
+            <div class="card-header">
+                <div>
+                    <h2 class="card-title"><i class="fas fa-medal"></i> Top citoyens</h2>
+                    <p class="classement-description">Classement basé sur les points puis sur le nombre de signalements validés.</p>
+                </div>
+            </div>
+
+            <% if (!classement || classement.length === 0) { %>
+                <div class="empty-state">
+                    <i class="fas fa-users"></i>
+                    <p>Aucun citoyen classé pour le moment.</p>
+                </div>
+            <% } else { %>
+                <div class="classement-list">
+                    <% classement.forEach((citoyen, index) => { %>
+                        <article class="classement-item <%= String(citoyen._id) === String(user._id) ? 'is-current-user' : '' %>">
+                            <div class="classement-rank">
+                                <% if (index === 0) { %>
+                                    <span class="rank-medal gold"><i class="fas fa-trophy"></i></span>
+                                <% } else if (index === 1) { %>
+                                    <span class="rank-medal silver"><i class="fas fa-medal"></i></span>
+                                <% } else if (index === 2) { %>
+                                    <span class="rank-medal bronze"><i class="fas fa-medal"></i></span>
+                                <% } else { %>
+                                    <span class="rank-position">#<%= index + 1 %></span>
+                                <% } %>
+                            </div>
+
+                            <div class="classement-main">
+                                <div class="classement-name">
+                                    <strong><%= citoyen.prenom %> <%= citoyen.nom %></strong>
+                                    <% if (String(citoyen._id) === String(user._id)) { %>
+                                        <span class="badge badge-citoyen">Vous</span>
+                                    <% } %>
+                                </div>
+                                <div class="classement-meta">
+                                    <span><i class="fas fa-star"></i> <%= citoyen.points %> pts</span>
+                                    <span><i class="fas fa-file-alt"></i> <%= citoyen.nombreSignalements %> signalement<%= citoyen.nombreSignalements > 1 ? 's' : '' %></span>
+                                </div>
+                            </div>
+
+                            <div class="classement-score">
+                                <span class="badge badge-points"><%= citoyen.points %> points</span>
+                            </div>
+                        </article>
+                    <% }) %>
+                </div>
+            <% } %>
+        </section>
+    </main>
+
+    <%- include('../partials/footer') %>
+</body>
+</html>

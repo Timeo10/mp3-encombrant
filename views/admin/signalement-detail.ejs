@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %> - MP3 Encombrants</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    .grid-2{display:grid;grid-template-columns:1.2fr .8fr;gap:1.5rem}
+    @media(max-width:900px){.grid-2{grid-template-columns:1fr}}
+    .info-row{display:flex;gap:.75rem;flex-wrap:wrap;margin-top:.5rem}
+    .info-chip{background:#f3f4f6;border:1px solid #e5e7eb;border-radius:999px;padding:.25rem .75rem;font-size:.9rem}
+    .timeline{margin-top:1rem;border-left:3px solid #e5e7eb;padding-left:1rem}
+    .timeline-item{margin-bottom:1rem}
+    .timeline-item .date{color:#6b7280;font-size:.875rem}
+    .photo{width:100%;max-height:380px;object-fit:cover;border-radius:8px;border:1px solid #e5e7eb}
+    .muted{color:#6b7280}
+  </style>
+</head>
+<body>
+  <%- include('../partials/header') %>
+
+  <main class="container">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h1 class="card-title"><i class="fas fa-file-circle-check"></i> Détails du signalement</h1>
+          <div class="info-row">
+            <span class="info-chip"><i class="fas fa-calendar"></i> <%= new Date(signalement.createdAt).toLocaleString('fr-FR') %></span>
+            <span class="info-chip"><i class="fas fa-tag"></i> <%= signalement.typeEncombrant %></span>
+            <span class="info-chip">
+              <i class="fas fa-flag"></i>
+              <span class="badge badge-<%= signalement.statut %>"><%= (signalement.statut || '').replace('_',' ') %></span>
+            </span>
+            <span class="info-chip"><i class="fas fa-star"></i> <%= (signalement.pointsAttribues || 0) %> pts</span>
+          </div>
+        </div>
+
+        <a href="/admin/signalements" class="btn" style="background:#e5e7eb;color:#111827;">
+          <i class="fas fa-arrow-left"></i> Retour
+        </a>
+      </div>
+
+      <div class="grid-2">
+        <!-- Bloc principal -->
+        <div>
+          <div class="card" style="padding:1rem;">
+            <h2 style="margin-bottom:.5rem;"><i class="fas fa-align-left"></i> Description</h2>
+            <p><%= signalement.description %></p>
+
+            <h2 style="margin-top:1.25rem;margin-bottom:.5rem;"><i class="fas fa-location-dot"></i> Adresse</h2>
+            <p><%= signalement.adresse || '—' %></p>
+
+            <% if (signalement.photo) { %>
+              <h2 style="margin-top:1.25rem;margin-bottom:.75rem;"><i class="fas fa-camera"></i> Photo</h2>
+              <img class="photo" src="<%= signalement.photo %>" alt="Photo du signalement">
+            <% } else { %>
+              <p class="muted" style="margin-top:1.25rem;">
+                <i class="fas fa-image"></i> Aucune photo.
+              </p>
+            <% } %>
+
+            <h2 style="margin-top:1.25rem;margin-bottom:.5rem;"><i class="fas fa-clock-rotate-left"></i> Historique</h2>
+            <% if (!signalement.historique || signalement.historique.length === 0) { %>
+              <p class="muted">Aucun historique.</p>
+            <% } else { %>
+              <div class="timeline">
+                <% signalement.historique.forEach(h => { %>
+                  <div class="timeline-item">
+                    <div><strong><%= (h.statut || '').replace('_',' ') %></strong></div>
+                    <div class="date">
+                      <i class="fas fa-calendar"></i> <%= new Date(h.date).toLocaleString('fr-FR') %>
+                      <% if (h.agent) { %>
+                        — <i class="fas fa-user"></i> <%= h.agent.prenom %> <%= h.agent.nom %>
+                      <% } %>
+                    </div>
+                    <% if (h.commentaire) { %>
+                      <div class="muted" style="margin-top:.25rem;"><%= h.commentaire %></div>
+                    <% } %>
+                  </div>
+                <% }) %>
+              </div>
+            <% } %>
+          </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div>
+          <div class="card" style="padding:1rem;">
+            <h2 style="margin-bottom:.75rem;"><i class="fas fa-user"></i> Citoyen</h2>
+            <% if (signalement.citoyen) { %>
+              <p><strong><%= signalement.citoyen.prenom %> <%= signalement.citoyen.nom %></strong></p>
+              <p class="muted"><i class="fas fa-envelope"></i> <%= signalement.citoyen.email %></p>
+              <% if (signalement.citoyen.telephone) { %>
+                <p class="muted"><i class="fas fa-phone"></i> <%= signalement.citoyen.telephone %></p>
+              <% } %>
+            <% } else { %>
+              <p class="muted">—</p>
+            <% } %>
+          </div>
+
+          <div class="card" style="padding:1rem;">
+            <h2 style="margin-bottom:.75rem;"><i class="fas fa-user-gear"></i> Assignation</h2>
+
+            <p class="muted" style="margin-bottom:.5rem;">
+              Agent actuel :
+              <% if (signalement.agent) { %>
+                <strong><%= signalement.agent.prenom %> <%= signalement.agent.nom %></strong>
+              <% } else { %>
+                <strong>Non assigné</strong>
+              <% } %>
+            </p>
+
+            <!-- ✅ ROUTE OK + ✅ CHAMP OK (agentId) -->
+            <form method="POST" action="/signalements/<%= signalement._id %>/assigner">
+              <div class="form-group">
+                <label for="agentId">Choisir un agent</label>
+                <select id="agentId" name="agentId" required>
+                  <option value="">-- Sélectionner --</option>
+                  <% agents.forEach(a => { %>
+                    <option value="<%= a._id %>" <%= signalement.agent && (signalement.agent._id.toString() === a._id.toString()) ? 'selected' : '' %>>
+                      <%= a.prenom %> <%= a.nom %>
+                    </option>
+                  <% }) %>
+                </select>
+              </div>
+
+              <button class="btn btn-secondary btn-block" type="submit">
+                <i class="fas fa-user-check"></i> Assigner
+              </button>
+            </form>
+          </div>
+
+          <div class="card" style="padding:1rem;">
+            <h2 style="margin-bottom:.75rem;"><i class="fas fa-rotate"></i> Changer le statut</h2>
+
+            <!-- ✅ ROUTE OK + champs OK (statut/commentaire) -->
+            <form method="POST" action="/signalements/<%= signalement._id %>/statut">
+              <div class="form-group">
+                <label for="statut">Nouveau statut</label>
+                <select id="statut" name="statut" required>
+                  <option value="signale" <%= signalement.statut === 'signale' ? 'selected' : '' %>>Signalé</option>
+                  <option value="valide" <%= signalement.statut === 'valide' ? 'selected' : '' %>>Validé</option>
+                  <option value="en_cours" <%= signalement.statut === 'en_cours' ? 'selected' : '' %>>En cours</option>
+                  <option value="collecte" <%= signalement.statut === 'collecte' ? 'selected' : '' %>>Collecté</option>
+                  <option value="refuse" <%= signalement.statut === 'refuse' ? 'selected' : '' %>>Refusé</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="commentaire">Commentaire (optionnel)</label>
+                <textarea id="commentaire" name="commentaire" rows="3" placeholder="Détail / raison / info..."></textarea>
+              </div>
+
+              <button class="btn btn-primary btn-block" type="submit">
+                <i class="fas fa-save"></i> Mettre à jour
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <%- include('../partials/footer') %>
+</body>
+</html>

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> - MP3 Encombrants</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <%- include('../partials/header') %>
+    
+    <main class="container">
+        <div class="card">
+            <div class="card-header">
+                <h1 class="card-title">
+                    <i class="fas fa-plus-circle"></i> Nouveau Signalement
+                </h1>
+            </div>
+            
+            <% if (error) { %>
+                <div class="alert alert-error">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <%= error %>
+                </div>
+            <% } %>
+            
+            <form method="POST" action="/signalements/create" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label for="description">
+                        <i class="fas fa-align-left"></i> Description de l'encombrant *
+                    </label>
+                    <textarea id="description" name="description" rows="4" required 
+                              placeholder="Décrivez l'encombrant à collecter (minimum 10 caractères)"></textarea>
+                    <small>Soyez précis pour faciliter la collecte</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="typeEncombrant">
+                        <i class="fas fa-tags"></i> Type d'encombrant *
+                    </label>
+                    <select id="typeEncombrant" name="typeEncombrant" required>
+                        <option value="">-- Sélectionnez un type --</option>
+                        <option value="meuble">Meuble</option>
+                        <option value="electromenager">Électroménager</option>
+                        <option value="electronique">Électronique</option>
+                        <option value="materiel_jardin">Matériel de jardin</option>
+                        <option value="dechet_construction">Déchet de construction</option>
+                        <option value="vetement">Vêtement</option>
+                        <option value="autre">Autre</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="photo">
+                        <i class="fas fa-camera"></i> Photo de l'encombrant
+                    </label>
+                    <input type="file" id="photo" name="photo" accept="image/*">
+                    <small>Formats acceptés: JPG, PNG, GIF, WEBP (max 5MB). Une photo peut vous faire gagner des points bonus!</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="adresse">
+                        <i class="fas fa-map-marker-alt"></i> Adresse complète *
+                    </label>
+                    <input type="text" id="adresse" name="adresse" required 
+                           placeholder="Numéro et nom de rue" value="<%= user.adresse || '' %>">
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="ville">
+                            <i class="fas fa-city"></i> Ville
+                        </label>
+                        <input type="text" id="ville" name="ville" value="Amiens">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="codePostal">
+                            <i class="fas fa-mail-bulk"></i> Code postal
+                        </label>
+                        <input type="text" id="codePostal" name="codePostal" value="80000">
+                    </div>
+                </div>
+                
+                <div class="alert alert-warning">
+                    <i class="fas fa-star"></i>
+                    <strong>Gagnez des points !</strong>
+                    <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+                        <li>Points de base : 10 points</li>
+                        <li>Bonus photo : +5 points</li>
+                        <li>Bonus régularité (3+ signalements/mois) : +15 points</li>
+                        <li>Bonus zone prioritaire : +20 points</li>
+                    </ul>
+                </div>
+                
+                <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-check"></i> Créer le signalement
+                    </button>
+                    <a href="/signalements" class="btn" style="background-color: #6b7280; color: white;">
+                        <i class="fas fa-times"></i> Annuler
+                    </a>
+                </div>
+            </form>
+        </div>
+    </main>
+    
+    <%- include('../partials/footer') %>
+    
+    <script>
+        // Preview de l'image
+        document.getElementById('photo').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    let preview = document.getElementById('photo-preview');
+                    if (!preview) {
+                        preview = document.createElement('img');
+                        preview.id = 'photo-preview';
+                        preview.className = 'image-preview';
+                        document.getElementById('photo').parentElement.appendChild(preview);
+                    }
+                    preview.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %> - MP3 Encombrants</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    .filters-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin-bottom:1rem}
+    .filters-actions{display:flex;gap:.75rem;flex-wrap:wrap}
+    .table-actions{display:flex;gap:.5rem;flex-wrap:wrap}
+    .muted{color:#6b7280}
+    .nowrap{white-space:nowrap}
+  </style>
+</head>
+<body>
+  <%- include('../partials/header') %>
+
+  <main class="container">
+    <div class="card">
+      <div class="card-header">
+        <h1 class="card-title"><i class="fas fa-shield-halved"></i> <%= title %></h1>
+        <div class="muted"><i class="fas fa-filter"></i> Filtres</div>
+      </div>
+
+      <!-- Filtres -->
+      <form method="GET" action="/admin/signalements">
+        <div class="filters-grid">
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="statut">Statut</label>
+            <select id="statut" name="statut">
+              <option value="" <%= !filters.statut ? 'selected' : '' %>>Tous</option>
+              <option value="signale" <%= filters.statut === 'signale' ? 'selected' : '' %>>Signalé</option>
+              <option value="valide" <%= filters.statut === 'valide' ? 'selected' : '' %>>Validé</option>
+              <option value="en_cours" <%= filters.statut === 'en_cours' ? 'selected' : '' %>>En cours</option>
+              <option value="collecte" <%= filters.statut === 'collecte' ? 'selected' : '' %>>Collecté</option>
+              <option value="refuse" <%= filters.statut === 'refuse' ? 'selected' : '' %>>Refusé</option>
+            </select>
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="type">Type d’encombrant</label>
+            <input id="type" type="text" name="type" placeholder="Ex: Meuble" value="<%= filters.type || '' %>">
+            <small>Filtre sur <code>typeEncombrant</code></small>
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="agent">Agent</label>
+            <select id="agent" name="agent">
+              <option value="" <%= !filters.agent ? 'selected' : '' %>>Tous</option>
+              <% agents.forEach(a => { %>
+                <option value="<%= a._id %>" <%= (filters.agent || '') == a._id.toString() ? 'selected' : '' %>>
+                  <%= a.prenom %> <%= a.nom %>
+                </option>
+              <% }) %>
+            </select>
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="search">Recherche</label>
+            <input id="search" type="text" name="search" placeholder="Adresse ou description..." value="<%= filters.search || '' %>">
+            <small>description / adresse</small>
+          </div>
+        </div>
+
+        <div class="filters-actions">
+          <button type="submit" class="btn btn-primary">
+            <i class="fas fa-magnifying-glass"></i> Appliquer
+          </button>
+          <a class="btn" href="/admin/signalements" style="background:#e5e7eb;color:#111827;">
+            <i class="fas fa-rotate-left"></i> Réinitialiser
+          </a>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <% if (!signalements || signalements.length === 0) { %>
+        <div style="text-align:center;padding:3rem;">
+          <i class="fas fa-inbox" style="font-size:4rem;color:#9ca3af;margin-bottom:1rem;"></i>
+          <p class="muted" style="font-size:1.125rem;">Aucun signalement trouvé.</p>
+        </div>
+      <% } else { %>
+        <table class="table">
+          <thead>
+            <tr>
+              <th class="nowrap">Date</th>
+              <th>Citoyen</th>
+              <th>Adresse</th>
+              <th>Type</th>
+              <th>Statut</th>
+              <th>Agent</th>
+              <th class="nowrap">Points</th>
+              <th class="nowrap">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% signalements.forEach(sig => { %>
+              <tr>
+                <td class="nowrap"><%= new Date(sig.createdAt).toLocaleDateString('fr-FR') %></td>
+
+                <td>
+                  <% if (sig.citoyen) { %>
+                    <strong><%= sig.citoyen.prenom %> <%= sig.citoyen.nom %></strong><br>
+                    <span class="muted"><%= sig.citoyen.email %></span>
+                  <% } else { %>
+                    <span class="muted">—</span>
+                  <% } %>
+                </td>
+
+                <td><%= (sig.adresse || '').substring(0, 60) %><%= (sig.adresse || '').length > 60 ? '...' : '' %></td>
+                <td><%= sig.typeEncombrant %></td>
+
+                <td>
+                  <span class="badge badge-<%= sig.statut %>"><%= (sig.statut || '').replace('_',' ') %></span>
+                </td>
+
+                <td>
+                  <% if (sig.agent) { %>
+                    <%= sig.agent.prenom %> <%= sig.agent.nom %>
+                  <% } else { %>
+                    <span class="muted">Non assigné</span>
+                  <% } %>
+                </td>
+
+                <td class="nowrap">
+                  <% if ((sig.pointsAttribues || 0) > 0) { %>
+                    <span class="badge badge-points"><i class="fas fa-star"></i> <%= sig.pointsAttribues %> pts</span>
+                  <% } else { %>
+                    <span class="muted">—</span>
+                  <% } %>
+                </td>
+
+                <td class="nowrap">
+                  <div class="table-actions">
+                    <a href="/admin/signalements/<%= sig._id %>" class="btn" style="background:#2563eb;color:white;padding:.25rem .75rem;">
+                      <i class="fas fa-eye"></i> Voir
+                    </a>
+                  </div>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+
+        <!-- Pagination (garde les filtres) -->
+        <% if (totalPages > 1) { 
+             const qp = new URLSearchParams(filters || {});
+        %>
+          <div class="pagination">
+            <% if (currentPage > 1) { qp.set('page', currentPage - 1); %>
+              <a href="?<%= qp.toString() %>"><i class="fas fa-chevron-left"></i> Précédent</a>
+            <% } %>
+
+            <% for (let i = 1; i <= totalPages; i++) { qp.set('page', i); %>
+              <% if (i === currentPage) { %>
+                <span class="active"><%= i %></span>
+              <% } else { %>
+                <a href="?<%= qp.toString() %>"><%= i %></a>
+              <% } %>
+            <% } %>
+
+            <% if (currentPage < totalPages) { qp.set('page', currentPage + 1); %>
+              <a href="?<%= qp.toString() %>">Suivant <i class="fas fa-chevron-right"></i></a>
+            <% } %>
+          </div>
+        <% } %>
+      <% } %>
+    </div>
+  </main>
+
+  <%- include('../partials/footer') %>
+</body>
+</html>
